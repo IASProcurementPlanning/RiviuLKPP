@@ -364,6 +364,19 @@ body.drawer-open .drawer{transform:none}
 .rk-gen .t span{font-size:12px;color:var(--muted)}
 .rk-gen .btn{height:34px;flex:none}
 @media (max-width:700px){.endgen{min-height:0;padding:20px 12px}.eg-card{padding:22px 18px}.rk-gen{flex-wrap:wrap;margin:10px 16px 0}}
+#respM .card{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.rs-b{flex:1;overflow:auto;padding:6px 26px 14px;min-height:120px}
+.rs-b .rk-g{margin:18px 0 8px}
+.rs-i{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;background:#fff;transition:border-color .12s,box-shadow .12s}
+.rs-i:hover{border-color:var(--teal-line);box-shadow:var(--shadow)}
+.rs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--navy);margin-bottom:8px}
+.rs-h .tag{margin:0;padding:2px 8px;font-size:10.5px}
+.rs-h .rs-new{color:#fff;background:var(--coral)}
+.rs-m{font-size:13px;color:var(--ink2);line-height:1.55;background:#f7f8fa;border-radius:8px;padding:8px 12px}
+.rs-m span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+#respList .rsp{margin-top:8px;padding:9px 12px}
+#respList .rsp .tx{font-size:13.5px}
+@media (max-width:700px){.rs-b{padding:6px 14px 12px}}
 </style>
 <style id="ias-brand">
 /* ===== Identitas brand InJourney Aviation Services (IAS) ===== */
@@ -676,7 +689,7 @@ body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-seri
 <div class="modal" id="respM" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
   <div class="card big">
     <div class="rk-h"><div><h2 id="rsTitle">Tanggapan IAS</h2><p>Tanggapan tim Procurement Planning PT Integrasi Aviasi Solusi atas masukan Bapak/Ibu</p></div><button class="xbtn" data-close="respM" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="rk-b" id="respList"></div>
+    <div class="rs-b" id="respList"></div>
     <div class="rk-f"><div class="info">Klik salah satu tanggapan untuk membuka butirnya. Bapak/Ibu dapat menanggapi kembali dengan menulis masukan baru pada butir tersebut, lalu mengirimkannya melalui Rekap &amp; Kirim.</div><button class="btn ghost" id="respRefresh">Periksa tanggapan terbaru</button></div>
   </div>
 </div>
@@ -1129,20 +1142,23 @@ function respBox(x){return '<div class="rsp"><div class="rh">Tanggapan IAS'+(x.s
 function renderRespUI(){var L=respList(),u=unseen(),byT={};L.forEach(function(x){byT[x.target]=1});
   $('#btnResp').hidden=!L.length;$('#respCnt').textContent=u||'';
   $$('.blk').forEach(function(el){el.classList.toggle('rsp-has',!!byT[el.dataset.id])})}
-var respBusy=false;
+var respBusy=false,respPending=false;
+function modalOpen(){return ['welcome','guide','rekap','sent','respM'].some(function(id){var m=document.getElementById(id);return m&&m.classList.contains('open')})}
+setInterval(function(){if(respPending&&!modalOpen()){respPending=false;if(unseen()){$('#toast').classList.remove('on');openResp()}}},700);
 function fetchResp(manual){if(!KIRIM_URL||!state.rid||respBusy){if(manual&&!state.rid)toast('Belum ada tanggapan. Tanggapan tersedia setelah masukan dikirim.');return}respBusy=true;
   fetch(KIRIM_URL+'?aksi=tanggapan&kode='+encodeURIComponent(KIRIM_KODE)+'&rid='+encodeURIComponent(state.rid)+'&t='+Date.now())
     .then(function(r){return r.json()}).then(function(j){respBusy=false;if(!j||!j.ok)return;var map={};(j.items||[]).forEach(function(x){map[x.id]=x});
       state.resp=map;save();renderRespUI();var u=unseen();
-      if(u&&!manual&&!$('#respM').classList.contains('open')){var t=$('#toast');toast('Ada '+u+' tanggapan baru dari IAS');var b=document.createElement('button');b.type='button';b.textContent='Lihat';b.onclick=function(){t.classList.remove('on');openResp()};t.appendChild(b);t.classList.add('act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},7000)}
+      if(u&&!manual&&!$('#respM').classList.contains('open')){if(!modalOpen()){openResp();return}respPending=true;var t=$('#toast');toast('Ada '+u+' tanggapan baru dari IAS');var b=document.createElement('button');b.type='button';b.textContent='Lihat';b.onclick=function(){t.classList.remove('on');openResp()};t.appendChild(b);t.classList.add('act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},7000)}
       if(manual){renderResp();toast(u?u+' tanggapan baru':'Belum ada tanggapan baru')}
     }).catch(function(){respBusy=false;if(manual)toast('Tanggapan belum dapat dimuat. Periksa koneksi internet.')})}
 function renderResp(){var L=respList(),h='',lastG=null;
   if(!L.length)h='<div class="empty">Belum ada tanggapan dari IAS.</div>';
   L.forEach(function(x){var k=BY_ID[x.target],g=x.target==='UMUM'||!k?'Masukan umum':(k.bab.lamp?'Lampiran':k.bab.code+' – '+titleCase(k.bab.title));
     if(g!==lastG){h+='<div class="rk-g">'+esc(g)+'</div>';lastG=g}
-    var nw=state.respSeen[x.id]!==x.waktu;
-    h+='<div class="rk-i" data-rgo="'+esc(x.target)+'"><div class="lc">'+esc(x.bagian)+'<br><span class="tag">'+esc(x.jenis)+'</span>'+(nw?'<br><span class="tag" style="color:#fff;background:var(--coral)">Baru</span>':'')+'</div><div><div class="xc">Masukan Bapak/Ibu: '+esc(x.masukan)+'</div>'+respBox(x)+'</div></div>'});
+    var nw=state.respSeen[x.id]!==x.waktu,T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
+    h+='<div class="rs-i" data-rgo="'+esc(x.target)+'"><div class="rs-h"><b>'+esc(x.bagian)+'</b><span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
+      +'<div class="rs-m"><span>Masukan Bapak/Ibu</span>'+esc(x.masukan)+'</div>'+respBox(x)+'</div>'});
   $('#respList').innerHTML=h}
 function openResp(){renderResp();$('#respM').classList.add('open');respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI()}
 $('#btnResp').onclick=openResp;
