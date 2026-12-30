@@ -400,6 +400,9 @@ body.drawer-open .drawer{transform:none}
 .rs-rep .st.wait{color:#a65f00;border-color:#f1d6a6}
 .rs-rep .st.ok{color:var(--ok);border-color:#bfe3c8}
 .rs-rep .tx{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.cmt .cmt-rep{margin:10px 0 0;padding:9px 11px;border:0;border-left:3px solid #5b3fa0;background:#f4f0fb;border-radius:0 8px 8px 0;box-shadow:none}
+.cmt .cmt-rep .tag{background:none!important;color:#5b3fa0!important;padding:0;font-weight:800}
+.cmt .cmt-rep .tag .dot{display:none}
 </style>
 <style id="ias-brand">
 /* ===== Identitas brand InJourney Aviation Services (IAS) ===== */
@@ -1181,32 +1184,36 @@ function fetchResp(manual){if(!KIRIM_URL||!(state.rid||(state.reviewer&&state.re
       if(manual==='open'){if($('#respM').classList.contains('open')&&!replyOpen){renderResp();respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI()}}
       else if(manual){respView='baru';renderResp();toast(u?u+' tanggapan baru':'Belum ada tanggapan baru')}
     }).catch(function(){respBusy=false;if(manual)toast('Tanggapan belum dapat dimuat. Periksa koneksi internet.')})}
-var respView='baru';
-function renderResp(){var A=respList(),h='',lastG=null,mx='';A.forEach(function(x){if(String(x.waktu)>mx)mx=String(x.waktu)});
-  var B=A.filter(function(x){return String(x.waktu)===mx}),L=(respView==='baru'&&B.length<A.length)?B:A;
-  if(B.length<A.length)h+='<div class="rs-tabs"><button type="button" data-rv="baru" class="'+(L===B?'on':'')+'">Tanggapan terbaru <b>'+B.length+'</b></button><button type="button" data-rv="semua" class="'+(L===A?'on':'')+'">Semua tanggapan <b>'+A.length+'</b></button></div>'+(L===B&&mx?'<div class="rs-note">Dikirim IAS pada '+fmtDate(mx)+'</div>':'');
-  if(!A.length)h='<div class="empty">Belum ada tanggapan dari IAS.</div>';
-  L.forEach(function(x){var k=BY_ID[x.target],g=x.target==='UMUM'||!k?'Masukan umum':(k.bab.lamp?'Lampiran':k.bab.code+' – '+titleCase(k.bab.title));
-    if(g!==lastG){h+='<div class="rk-g">'+esc(g)+'</div>';lastG=g}
-    var nw=state.respSeen[x.id]!==x.waktu,T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
-    h+='<div class="rs-i" data-rid="'+esc(x.id)+'"><div class="rs-h"><b>'+esc(x.bagian)+'</b><span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
-      +'<div class="rs-m"><span>Masukan LKPP</span>'+esc(x.masukan)+(x.usul?'<div class="rs-u"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+'</div>'+respBox(x)+replyBlock(x)+'</div>'});
-  $('#respList').innerHTML=h}
-var replyOpen=null;
+var respView='baru',replyOpen=null;
+function rootOf(id){return String(id).split('-r')[0]}
+function stripCtx(t){return String(t||'').replace(/\n\n\(Menanggapi tanggapan IAS: [\s\S]*\)$/,'')}
 function replyOf(x){return state.comments.filter(function(c){return c.type==='rep'&&c.replyTo===x.id})[0]||null}
-function replyBlock(x){var c=replyOf(x),h='';
+function childOf(id){var R=state.resp||{},k=null;Object.keys(R).forEach(function(z){var t=z.slice(String(id).length);if(z.indexOf(id+'-r')===0&&/^-r[^-]+$/.test(t))k=R[z]});return k}
+function threadList(){var R=state.resp||{},A=respList(),T={},order=[];
+  A.forEach(function(x){var r=rootOf(x.id),key=R[r]?r:x.id;if(!T[key]){T[key]=[];order.push(key)}T[key].push(x)});
+  return order.map(function(k){return {root:R[k]||T[k][0],items:T[k]}})}
+function threadHTML(t){var x=t.root,nw=t.items.some(function(i){return state.respSeen[i.id]!==i.waktu}),T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
   var nav='<button type="button" class="rs-lk" data-rgo="'+esc(x.target)+'">Lihat butir di naskah</button>';
-  if(replyOpen===x.id){
-    h+='<div class="rs-form"><label for="rpTx">Tanggapan Balik LKPP</label><textarea class="fld" id="rpTx" rows="3" placeholder="Tulis tanggapan atas jawaban IAS…">'+(c?esc(c.text):'')+'</textarea>'
-      +'<div class="rs-act"><button type="button" class="btn primary" data-rp-save="'+esc(x.id)+'">Simpan</button><button type="button" class="btn ghost" data-rp-cancel="1">Batal</button>'+nav+'</div></div>';
-  } else if(c){
-    var sent=state.sent[c.id]===sig(c);
-    h+='<div class="rs-rep"><div class="rh">Tanggapan Balik LKPP<span class="st '+(sent?'ok':'wait')+'">'+(sent?'Terkirim':'Belum dikirim')+'</span></div><div class="tx">'+esc(c.text).replace(/\n/g,'<br>')+'</div></div>'
-      +'<div class="rs-act"><button type="button" class="rs-lk" data-rp-open="'+esc(x.id)+'">Ubah</button>'+nav+'</div>';
-  } else {
-    h+='<div class="rs-act"><button type="button" class="btn ghost rs-reply" data-rp-open="'+esc(x.id)+'">Tanggapi kembali</button>'+nav+'</div>';
-  }
-  return h}
+  var h='<div class="rs-i" data-rid="'+esc(x.id)+'"><div class="rs-h"><b>'+esc(x.bagian)+'</b><span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
+    +'<div class="rs-m"><span>Masukan LKPP</span>'+esc(stripCtx(x.masukan))+(x.usul?'<div class="rs-u"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+'</div>'+respBox(x);
+  var cur=x,guard=0,act='';
+  while(cur&&guard++<30){var c=replyOf(cur),sv=c?(state.resp||{})[c.id]:childOf(cur.id);
+    if(replyOpen===cur.id&&(!sv||c)){act='<div class="rs-form"><label for="rpTx">Tanggapan Balik LKPP</label><textarea class="fld" id="rpTx" rows="3" placeholder="Tulis tanggapan atas jawaban IAS…">'+(c?esc(c.text):'')+'</textarea>'
+        +'<div class="rs-act"><button type="button" class="btn primary" data-rp-save="'+esc(cur.id)+'">Simpan</button><button type="button" class="btn ghost" data-rp-cancel="1">Batal</button>'+nav+'</div></div>';break}
+    if(!c&&!sv){act='<div class="rs-act"><button type="button" class="btn ghost rs-reply" data-rp-open="'+esc(cur.id)+'">Tanggapi kembali</button>'+nav+'</div>';break}
+    var txt=c?c.text:stripCtx(sv.masukan),sent=c?state.sent[c.id]===sig(c):true;
+    h+='<div class="rs-rep"><div class="rh">Tanggapan Balik LKPP<span class="st '+(sent?'ok':'wait')+'">'+(sent?'Terkirim':'Belum dikirim')+'</span></div><div class="tx">'+esc(txt).replace(/\n/g,'<br>')+'</div></div>';
+    if(sv){h+=respBox(sv);cur=sv;continue}
+    act='<div class="rs-act"><button type="button" class="rs-lk" data-rp-open="'+esc(cur.id)+'">Ubah</button>'+nav+'</div>';break}
+  return h+act+'</div>'}
+function renderResp(){var Th=threadList(),A=respList(),h='',lastG=null,mx='';A.forEach(function(x){if(String(x.waktu)>mx)mx=String(x.waktu)});
+  var B=Th.filter(function(t){return t.items.some(function(i){return String(i.waktu)===mx})}),L=(respView==='baru'&&B.length<Th.length)?B:Th;
+  if(B.length<Th.length)h+='<div class="rs-tabs"><button type="button" data-rv="baru" class="'+(L===B?'on':'')+'">Tanggapan terbaru <b>'+B.length+'</b></button><button type="button" data-rv="semua" class="'+(L===Th?'on':'')+'">Semua tanggapan <b>'+Th.length+'</b></button></div>'+(L===B&&mx?'<div class="rs-note">Dikirim IAS pada '+fmtDate(mx)+'</div>':'');
+  if(!A.length)h='<div class="empty">Belum ada tanggapan dari IAS.</div>';
+  L.forEach(function(t){var x=t.root,k=BY_ID[x.target],g=x.target==='UMUM'||!k?'Masukan umum':(k.bab.lamp?'Lampiran':k.bab.code+' – '+titleCase(k.bab.title));
+    if(g!==lastG){h+='<div class="rk-g">'+esc(g)+'</div>';lastG=g}
+    h+=threadHTML(t)});
+  $('#respList').innerHTML=h}
 function openResp(){respView='baru';replyOpen=null;renderResp();$('#respM').classList.add('open');respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI();setTimeout(function(){fetchResp('open')},50)}
 $('#btnResp').onclick=openResp;
 
@@ -1215,7 +1222,7 @@ $('#respList').addEventListener('click',function(ev){
   if(ev.target.closest('[data-rp-cancel]')){replyOpen=null;renderResp();return}
   var sv=ev.target.closest('[data-rp-save]');if(sv){var R=state.resp||{},x=R[sv.dataset.rpSave],t=$('#rpTx').value.trim(),c=x?replyOf(x):null,now=new Date().toISOString();if(!x)return;
     if(c){if(!t)state.comments=state.comments.filter(function(z){return z.id!==c.id});else{c.text=t;c.upd=now}}
-    else if(t)state.comments.push({id:uid(),target:x.target,type:'rep',text:t,usul:'',at:now,replyTo:x.id});
+    else if(t)state.comments.push({id:x.id+'-r'+uid().slice(1),target:x.target,type:'rep',text:t,usul:'',at:now,replyTo:x.id});
     replyOpen=null;save();renderResp();if(t)toast('Tanggapan balik tersimpan. Kirim melalui Rekap & Kirim.');return}
   if(ev.target.closest('[data-rp-send]')){$('#respM').classList.remove('open');$('#btnRekap').click();return}
   if(ev.target.closest('textarea'))return;
@@ -1229,6 +1236,12 @@ function decorDrawer(){if(!current)return;var R=state.resp||{},local={},seen=fal
     if(hd){var em=hd.nextElementSibling;if(em&&em.classList.contains('empty'))em.remove();
       hd.insertAdjacentHTML('afterend',extra.map(function(x){if(state.respSeen[x.id]!==x.waktu){state.respSeen[x.id]=x.waktu;seen=true}
         return '<div class="cmt"><div class="ch"><span class="tag">'+esc(x.jenis)+'</span><span class="oth">dikirim dari perangkat lain</span></div><div class="txt">'+esc(x.masukan)+'</div>'+respBox(x)+'</div>'}).join(''))}}
+  $$('#drBody .cmt').forEach(function(n){var e=n.querySelector('[data-edit]');if(e)n.dataset.cid=e.dataset.edit});
+  extra.forEach(function(x,i){var ns=$$('#drBody .cmt:not([data-cid])');ns.forEach(function(n){if(!n.dataset.cid&&n.querySelector('.txt')&&n.querySelector('.txt').textContent===x.masukan)n.dataset.cid=x.id})});
+  var nodes=$$('#drBody .cmt[data-cid]').slice().sort(function(a,b){return a.dataset.cid.length-b.dataset.cid.length});
+  nodes.forEach(function(n){var id=n.dataset.cid,c=state.comments.filter(function(z){return z.id===id})[0],pid=c&&c.replyTo?c.replyTo:(id.indexOf('-r')>0?id.slice(0,id.lastIndexOf('-r')):null);if(!pid)return;
+    var p=$('#drBody .cmt[data-cid="'+pid+'"]');if(!p||p===n)return;var root=p.classList.contains('cmt-rep')?p.closest('.cmt:not(.cmt-rep)'):p;if(!root)return;
+    n.classList.add('cmt-rep');var tg=n.querySelector('.tag');if(tg)tg.innerHTML='Tanggapan Balik LKPP';var tx=n.querySelector('.txt');if(tx)tx.textContent=stripCtx(tx.textContent);root.appendChild(n);var rs=n.querySelector('.rsp');if(rs)root.appendChild(rs)});
   if(seen){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}renderRespUI()}}
 (function(){var b=$('#exSend'),o=b.onclick;b.onclick=function(){if(!state.reviewer.email){rkMsg('err','Mohon lengkapi email peninjau agar tanggapan IAS dapat dikirimkan kepada Bapak/Ibu.');setTimeout(function(){$('#rekap').classList.remove('open');openWelcome()},1400);return}return o.apply(this,arguments)}})();
 renderRespUI();
