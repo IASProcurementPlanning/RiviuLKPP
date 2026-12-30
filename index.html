@@ -713,7 +713,7 @@ body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-seri
   <div class="card big">
     <div class="rk-h"><div><h2 id="rsTitle">Tanggapan IAS</h2><p>Tanggapan tim Procurement Planning PT Integrasi Aviasi Solusi atas masukan Bapak/Ibu</p></div><button class="xbtn" data-close="respM" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rs-b" id="respList"></div>
-    <div class="rk-f"><div class="info">Klik <b>Tanggapi kembali</b> untuk membalas tanggapan IAS. Tanggapan balik dikirim melalui Rekap &amp; Kirim bersama masukan lainnya.</div><button class="btn ghost" id="respRefresh">Periksa tanggapan terbaru</button></div>
+    <div class="rk-f"><div class="info">Klik <b>Tanggapi kembali</b> untuk membalas tanggapan IAS. Tanggapan balik dikirim melalui Rekap &amp; Kirim bersama masukan lainnya.</div></div>
   </div>
 </div>
 
@@ -1173,12 +1173,13 @@ function renderRespUI(){var L=respList(),u=unseen(),byT={};L.forEach(function(x)
 var respBusy=false,respPending=false;
 function modalOpen(){return ['welcome','guide','rekap','sent','respM'].some(function(id){var m=document.getElementById(id);return m&&m.classList.contains('open')})}
 setInterval(function(){if(respPending&&!modalOpen()){respPending=false;if(unseen()){$('#toast').classList.remove('on');openResp()}}},700);
-function fetchResp(manual){if(!KIRIM_URL||!(state.rid||(state.reviewer&&state.reviewer.email))||respBusy){if(manual&&!state.rid)toast('Belum ada tanggapan. Tanggapan tersedia setelah masukan dikirim.');return}respBusy=true;
+function fetchResp(manual){if(!KIRIM_URL||!(state.rid||(state.reviewer&&state.reviewer.email))||respBusy){if(manual===true&&!state.rid)toast('Belum ada tanggapan. Tanggapan tersedia setelah masukan dikirim.');return}respBusy=true;
   fetch(KIRIM_URL+'?aksi=tanggapan&kode='+encodeURIComponent(KIRIM_KODE)+'&rid='+encodeURIComponent(state.rid||'')+'&email='+encodeURIComponent((state.reviewer&&state.reviewer.email)||'')+'&t='+Date.now())
     .then(function(r){return r.json()}).then(function(j){respBusy=false;if(!j||!j.ok)return;var map={};(j.items||[]).forEach(function(x){map[x.id]=x});
       state.resp=map;save();renderRespUI();var u=unseen();
       if(u&&!manual&&!$('#respM').classList.contains('open')){if(!modalOpen()){openResp();return}respPending=true;var t=$('#toast');toast('Ada '+u+' tanggapan baru dari IAS');var b=document.createElement('button');b.type='button';b.textContent='Lihat';b.onclick=function(){t.classList.remove('on');openResp()};t.appendChild(b);t.classList.add('act');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},7000)}
-      if(manual){respView='baru';renderResp();toast(u?u+' tanggapan baru':'Belum ada tanggapan baru')}
+      if(manual==='open'){if($('#respM').classList.contains('open')&&!replyOpen){renderResp();respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI()}}
+      else if(manual){respView='baru';renderResp();toast(u?u+' tanggapan baru':'Belum ada tanggapan baru')}
     }).catch(function(){respBusy=false;if(manual)toast('Tanggapan belum dapat dimuat. Periksa koneksi internet.')})}
 var respView='baru';
 function renderResp(){var A=respList(),h='',lastG=null,mx='';A.forEach(function(x){if(String(x.waktu)>mx)mx=String(x.waktu)});
@@ -1206,9 +1207,9 @@ function replyBlock(x){var c=replyOf(x),h='';
     h+='<div class="rs-act"><button type="button" class="btn ghost rs-reply" data-rp-open="'+esc(x.id)+'">Tanggapi kembali</button>'+nav+'</div>';
   }
   return h}
-function openResp(){respView='baru';replyOpen=null;renderResp();$('#respM').classList.add('open');respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI()}
+function openResp(){respView='baru';replyOpen=null;renderResp();$('#respM').classList.add('open');respList().forEach(function(x){state.respSeen[x.id]=x.waktu});save();renderRespUI();setTimeout(function(){fetchResp('open')},50)}
 $('#btnResp').onclick=openResp;
-$('#respRefresh').onclick=function(){fetchResp(true)};
+
 $('#respList').addEventListener('click',function(ev){
   var o=ev.target.closest('[data-rp-open]');if(o){replyOpen=o.dataset.rpOpen;renderResp();setTimeout(function(){var t=$('#rpTx');if(t){t.focus();t.scrollIntoView({block:'nearest'})}},30);return}
   if(ev.target.closest('[data-rp-cancel]')){replyOpen=null;renderResp();return}
