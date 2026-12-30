@@ -711,7 +711,7 @@ body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-seri
 
 <div class="modal" id="respM" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
   <div class="card big">
-    <div class="rk-h"><div><h2 id="rsTitle">Tanggapan IAS</h2><p>Tanggapan tim Procurement Planning PT Integrasi Aviasi Solusi atas masukan Bapak/Ibu</p></div><button class="xbtn" data-close="respM" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="rk-h"><div><h2 id="rsTitle">Tanggapan IAS</h2><p>Tanggapan tim Procurement Planning PT Integrasi Aviasi Solusi atas masukan LKPP</p></div><button class="xbtn" data-close="respM" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rs-b" id="respList"></div>
     <div class="rk-f"><div class="info">Klik <b>Tanggapi kembali</b> untuk membalas tanggapan IAS. Tanggapan balik dikirim melalui Rekap &amp; Kirim bersama masukan lainnya.</div></div>
   </div>
@@ -1190,19 +1190,19 @@ function renderResp(){var A=respList(),h='',lastG=null,mx='';A.forEach(function(
     if(g!==lastG){h+='<div class="rk-g">'+esc(g)+'</div>';lastG=g}
     var nw=state.respSeen[x.id]!==x.waktu,T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
     h+='<div class="rs-i" data-rid="'+esc(x.id)+'"><div class="rs-h"><b>'+esc(x.bagian)+'</b><span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
-      +'<div class="rs-m"><span>Masukan Bapak/Ibu</span>'+esc(x.masukan)+(x.usul?'<div class="rs-u"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+'</div>'+respBox(x)+replyBlock(x)+'</div>'});
+      +'<div class="rs-m"><span>Masukan LKPP</span>'+esc(x.masukan)+(x.usul?'<div class="rs-u"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+'</div>'+respBox(x)+replyBlock(x)+'</div>'});
   $('#respList').innerHTML=h}
 var replyOpen=null;
 function replyOf(x){return state.comments.filter(function(c){return c.type==='rep'&&c.replyTo===x.id})[0]||null}
 function replyBlock(x){var c=replyOf(x),h='';
   var nav='<button type="button" class="rs-lk" data-rgo="'+esc(x.target)+'">Lihat butir di naskah</button>';
   if(replyOpen===x.id){
-    h+='<div class="rs-form"><label for="rpTx">Tanggapan balik Bapak/Ibu</label><textarea class="fld" id="rpTx" rows="3" placeholder="Tulis tanggapan atas jawaban IAS…">'+(c?esc(c.text):'')+'</textarea>'
+    h+='<div class="rs-form"><label for="rpTx">Tanggapan Balik LKPP</label><textarea class="fld" id="rpTx" rows="3" placeholder="Tulis tanggapan atas jawaban IAS…">'+(c?esc(c.text):'')+'</textarea>'
       +'<div class="rs-act"><button type="button" class="btn primary" data-rp-save="'+esc(x.id)+'">Simpan</button><button type="button" class="btn ghost" data-rp-cancel="1">Batal</button>'+nav+'</div></div>';
   } else if(c){
     var sent=state.sent[c.id]===sig(c);
-    h+='<div class="rs-rep"><div class="rh">Tanggapan balik Bapak/Ibu<span class="st '+(sent?'ok':'wait')+'">'+(sent?'Terkirim':'Belum dikirim')+'</span></div><div class="tx">'+esc(c.text).replace(/\n/g,'<br>')+'</div></div>'
-      +'<div class="rs-act"><button type="button" class="rs-lk" data-rp-open="'+esc(x.id)+'">Ubah</button>'+(sent?'':'<button type="button" class="rs-lk" data-rp-send="1">Kirim melalui Rekap &amp; Kirim</button>')+nav+'</div>';
+    h+='<div class="rs-rep"><div class="rh">Tanggapan Balik LKPP<span class="st '+(sent?'ok':'wait')+'">'+(sent?'Terkirim':'Belum dikirim')+'</span></div><div class="tx">'+esc(c.text).replace(/\n/g,'<br>')+'</div></div>'
+      +'<div class="rs-act"><button type="button" class="rs-lk" data-rp-open="'+esc(x.id)+'">Ubah</button>'+nav+'</div>';
   } else {
     h+='<div class="rs-act"><button type="button" class="btn ghost rs-reply" data-rp-open="'+esc(x.id)+'">Tanggapi kembali</button>'+nav+'</div>';
   }
