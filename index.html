@@ -34,9 +34,10 @@ svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .brand .t2{font-size:11.5px;color:#b9c4d6;display:flex;align-items:center;gap:8px;white-space:nowrap;margin-top:2px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(75,191,198,.18);color:#a6ecf1;border:1px solid rgba(166,236,241,.35);padding:1px 9px;border-radius:999px;font-size:11px;font-weight:600}
 .pill i{width:6px;height:6px;border-radius:50%;background:#5fd9e6;display:block}
-.search{flex:0 1 340px;position:relative;display:flex;align-items:center}
+.search{flex:0 1 340px;min-width:190px;position:relative;display:flex;align-items:center}
 .search input{width:100%;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;padding:0 96px 0 36px;outline:none;transition:.15s}
 .search input::placeholder{color:#aab6c9}
+.search input:placeholder-shown{padding-right:12px;text-overflow:ellipsis}
 .search input:focus{background:#fff;color:var(--ink);border-color:#fff}
 .search input:focus::placeholder{color:var(--muted)}
 .search .mag{position:absolute;left:11px;color:#aab6c9;pointer-events:none}
@@ -776,7 +777,7 @@ DATA.babs.forEach(function(b){
   });
 });
 QS.sort(function(a,b){return a.n-b.n});
-var GENERAL={id:'UMUM',t:'gen',loc:'Masukan umum',text:'Masukan atas keseluruhan naskah (struktur, istilah, kesesuaian dengan regulasi, dan lain-lain).'};
+var GENERAL={id:'UMUM',t:'gen',loc:'Masukan umum',text:'Masukan atas keseluruhan naskah.'};
 BY_ID.UMUM=GENERAL;
 function hostOf(x){return x.isSub?x:x}
 function babOf(x){return x.isSub?x.bab:x.bab}
