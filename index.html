@@ -409,6 +409,11 @@ body.drawer-open .drawer{transform:none}
 .rk-gact{border:1px solid var(--teal-line);background:#fff;color:var(--teal);border-radius:8px;padding:4px 12px;font:700 12px/1.2 'Montserrat',system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
 .rk-gact:hover{background:var(--teal-soft)}
 .rk-gempty{border:1px dashed var(--line);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.rk-i .lc .lsub{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin:2px 0 6px}
+.rk-i.rk-umum{position:relative;padding-right:84px}
+.rk-i.rk-umum .rk-gact{position:absolute;top:12px;right:14px}
+.rk-gempty{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rs-h .rs-sub{font-size:12px;color:var(--muted);font-weight:500}
 </style>
 <style id="ias-brand">
 /* ===== Identitas brand InJourney Aviation Services (IAS) ===== */
@@ -1070,7 +1075,7 @@ function renderRekap(){
     var list=all.filter(function(c){return rkF==='all'||c.type===rkF}),lastG=null;
     if(!list.length&&!h)h='<div class="empty" style="margin-top:12px">Belum ada masukan. Klik butir mana pun di naskah untuk mulai memberi masukan.</div>';
     list.forEach(function(c){var k=BY_ID[c.target]||GENERAL,g=k.bab?(k.bab.lamp?'Lampiran':k.bab.code+' – '+titleCase(k.bab.title)):'Masukan Umum';if(g!==lastG){h+='<div class="rk-g">'+esc(g)+'</div>';lastG=g}var T=TYPES[c.type]||TYPES.sug;
-      h+='<div class="rk-i" data-go="'+esc(c.target)+'"><div class="lc">'+esc(k.id==='UMUM'?'Keseluruhan naskah':k.loc)+'<br><span class="tag" style="color:'+T.c+';background:'+T.bg+'">'+T.label+'</span></div><div><div class="xc">'+esc(k.text)+'</div><div class="bd">'+esc(c.text)+'</div>'+(c.usul?'<div class="ex" style="margin-top:6px;font-size:12px;background:#f8fafc;border-radius:7px;padding:6px 9px"><b style="font-size:10.5px;color:var(--muted)">USULAN RUMUSAN / DASAR ACUAN</b><br>'+esc(c.usul)+'</div>':'')+(KIRIM_URL&&state.sent[c.id]===sig(c)?'<span class="sent">✓ Terkirim ke IAS</span>':'')+'</div></div>'});
+      h+='<div class="rk-i" data-go="'+esc(c.target)+'"><div class="lc">'+esc(k.id==='UMUM'?'Keseluruhan Naskah':k.loc)+(k.sub&&!k.intro&&!k.bab.lamp?'<span class="lsub">'+esc(titleCase(k.sub.title))+'</span>':'<br>')+'<span class="tag" style="color:'+T.c+';background:'+T.bg+'">'+T.label+'</span></div><div><div class="xc">'+esc(k.text)+'</div><div class="bd">'+esc(c.text)+'</div>'+(c.usul?'<div class="ex" style="margin-top:6px;font-size:12px;background:#f8fafc;border-radius:7px;padding:6px 9px"><b style="font-size:10.5px;color:var(--muted)">USULAN RUMUSAN / DASAR ACUAN</b><br>'+esc(c.usul)+'</div>':'')+(KIRIM_URL&&state.sent[c.id]===sig(c)?'<span class="sent">✓ Terkirim ke IAS</span>':'')+'</div></div>'});
   }
   $('#rkList').innerHTML=h;
 }
@@ -1083,7 +1088,7 @@ $$('.modal').forEach(function(m){m.addEventListener('click',function(ev){if(ev.t
 function ensureName(){var f=$('#rkNama');if(f&&f.value.trim()&&f.value.trim()!==state.reviewer.nama){state.reviewer.nama=f.value.trim();save()}}
 function stamp(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
-function cRows(){return sortedComments().map(function(c,i){var k=BY_ID[c.target]||GENERAL;return {id:c.id,no:i+1,bab:k.bab?(k.bab.lamp?'Lampiran':k.bab.code):'Umum',loc:k.id==='UMUM'?'Keseluruhan naskah':k.loc,teks:k.id==='UMUM'?'':(k.t==='li'?k.l+' ':'')+k.text,jenis:(TYPES[c.type]||TYPES.sug).label,masukan:c.text,usul:c.usul||'',at:fmtDate(c.upd||c.at)}})}
+function cRows(){return sortedComments().map(function(c,i){var k=BY_ID[c.target]||GENERAL;return {id:c.id,no:i+1,bab:k.bab?(k.bab.lamp?'Lampiran':k.bab.code):'Umum',loc:k.id==='UMUM'?'Keseluruhan Naskah':k.loc,teks:k.id==='UMUM'?'':(k.t==='li'?k.l+' ':'')+k.text,jenis:(TYPES[c.type]||TYPES.sug).label,masukan:c.text,usul:c.usul||'',at:fmtDate(c.upd||c.at)}})}
 function qRows(){return QS.map(function(q){var a=state.answers[q.id];return {no:q.n,loc:q.host.loc,butir:q.host.isSub?plain(q.host.title):(q.host.t==='li'?q.host.l+' ':'')+q.host.text,tanya:q.text,jawab:a&&a.text?a.text:''}})}
 var FN='Kebijakan PBJ PT Integrasi Aviasi Solusi';
 function buildWord(){
@@ -1201,7 +1206,7 @@ function threadList(){var R=state.resp||{},A=respList(),T={},order=[];
   return order.map(function(k){return {root:R[k]||T[k][0],items:T[k]}})}
 function threadHTML(t){var x=t.root,nw=t.items.some(function(i){return state.respSeen[i.id]!==i.waktu}),T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
   var nav='<button type="button" class="rs-lk" data-rgo="'+esc(x.target)+'">Lihat butir di naskah</button>';
-  var h='<div class="rs-i" data-rid="'+esc(x.id)+'"><div class="rs-h"><b>'+esc(x.bagian)+'</b><span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
+  var kk=BY_ID[x.target],h='<div class="rs-i" data-rid="'+esc(x.id)+'"><div class="rs-h"><b>'+esc(x.target==='UMUM'?'Keseluruhan Naskah':(kk&&kk.intro?kk.loc:x.bagian.replace(/\s\((pengantar|paragraf \d+)\)$/,'')))+'</b>'+(kk&&kk.sub&&!kk.intro&&!kk.bab.lamp?'<span class="rs-sub">'+esc(titleCase(kk.sub.title))+'</span>':'')+'<span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span>'+(nw?'<span class="tag rs-new">Baru</span>':'')+'</div>'
     +'<div class="rs-m"><span>Masukan LKPP</span>'+esc(stripCtx(x.masukan))+(x.usul?'<div class="rs-u"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+'</div>'+respBox(x);
   var cur=x,guard=0,act='';
   while(cur&&guard++<30){var c=replyOf(cur),sv=c?(state.resp||{})[c.id]:childOf(cur.id);
@@ -1280,10 +1285,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('.rv-ck')
   toast(state.done[k]?'Bagian ditandai sudah ditinjau':'Tanda ditinjau dibatalkan')},true);
 var _rfD=refresh;refresh=function(){_rfD.apply(this,arguments);try{renderDone()}catch(e){}try{renderGen()}catch(e){}};
 var _rrG=renderRekap;renderRekap=function(){_rrG.apply(this,arguments);try{renderGen()}catch(e){}try{genRow()}catch(e){}};
-function genRow(){if(rkF!=='all')return;var L=$('#rkList'),n=commentsFor('UMUM').filter(function(c){return c.type!=='rep'}).length;
-  var g=$$('#rkList .rk-g').filter(function(e){return e.textContent.trim().toLowerCase()==='masukan umum'})[0];
-  if(g){g.classList.add('gh');g.insertAdjacentHTML('beforeend','<button type="button" class="rk-gact" data-gen="1">Ubah</button>');return}
-  L.insertAdjacentHTML('afterbegin','<div class="rk-g gh">Masukan umum<button type="button" class="rk-gact" data-gen="1">+ Tambah</button></div><div class="rk-gempty">Belum ada masukan umum atas keseluruhan naskah.</div>')}
+function genRow(){if(rkF!=='all')return;var L=$('#rkList');
+  var card=$('#rkList .rk-i[data-go="UMUM"]');
+  if(card){card.classList.add('rk-umum');card.insertAdjacentHTML('beforeend','<button type="button" class="rk-gact" data-gen="1">Ubah</button>');return}
+  L.insertAdjacentHTML('afterbegin','<div class="rk-g">Masukan umum</div><div class="rk-gempty"><span>Belum ada masukan umum atas keseluruhan naskah.</span><button type="button" class="rk-gact" data-gen="1">+ Tambah</button></div>')}
 $('#rkList').addEventListener('click',function(ev){if(ev.target.closest('[data-gen]')){ev.stopPropagation();openGen()}},true);
 try{renderGen()}catch(e){}
 renderDone();setTimeout(renderDone,0);setTimeout(renderDone,600);
