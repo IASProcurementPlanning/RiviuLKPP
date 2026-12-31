@@ -404,6 +404,11 @@ body.drawer-open .drawer{transform:none}
 .cmt .cmt-rep{margin:10px 0 0;padding:9px 11px;border:0;border-left:3px solid #5b3fa0;background:#f4f0fb;border-radius:0 8px 8px 0;box-shadow:none}
 .cmt .cmt-rep .tag{background:none!important;color:#5b3fa0!important;padding:0;font-weight:800}
 .cmt .cmt-rep .tag .dot{display:none}
+.rk-gen[hidden]{display:none!important}
+.rk-g.gh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rk-gact{border:1px solid var(--teal-line);background:#fff;color:var(--teal);border-radius:8px;padding:4px 12px;font:700 12px/1.2 'Montserrat',system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.rk-gact:hover{background:var(--teal-soft)}
+.rk-gempty{border:1px dashed var(--line);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--muted);margin-bottom:6px}
 </style>
 <style id="ias-brand">
 /* ===== Identitas brand InJourney Aviation Services (IAS) ===== */
@@ -676,7 +681,7 @@ body{font-family:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-seri
   <div class="card big">
     <div class="rk-h"><div><h2 id="rkTitle">Rekap Reviu</h2><p id="rkMeta"></p></div><button class="xbtn" data-close="rekap" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rk-s" id="rkStats"></div>
-    <div class="rk-gen" id="rkGen"><div class="eg-ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg></div><div class="t"><b>Masukan umum atas keseluruhan naskah</b><span id="rkGenN">Belum ada masukan umum.</span></div><button type="button" class="btn ghost" id="rkGenBtn">+ Tambah masukan umum</button></div>
+    <div class="rk-gen" id="rkGen" hidden><div class="eg-ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg></div><div class="t"><b>Masukan umum atas keseluruhan naskah</b><span id="rkGenN">Belum ada masukan umum.</span></div><button type="button" class="btn ghost" id="rkGenBtn">+ Tambah masukan umum</button></div>
     <div class="rk-l" id="rkList"></div>
     <div class="rk-f">
       <div class="rk-id" id="rkId"><label for="rkNama">Nama Peninjau</label><input class="fld" id="rkNama" type="text" placeholder="Nama lengkap untuk dicantumkan pada rekap"></div>
@@ -776,6 +781,7 @@ DATA.babs.forEach(function(b){
     s.blocks.forEach(function(k){k.sub=s;k.bab=b;k.idx=BLOCKS.length;BLOCKS.push(k);BY_ID[k.id]=k;k.text=plain(k.h);addQ(k.kq,k)});
   });
 });
+BLOCKS.forEach(function(k){if(/\s\((pengantar|paragraf \d+)\)$/.test(k.loc||'')){k.loc=k.loc.replace(/\s\((pengantar|paragraf \d+)\)$/,'')+' '+titleCase(k.sub.title);k.intro=true}});
 QS.sort(function(a,b){return a.n-b.n});
 var GENERAL={id:'UMUM',t:'gen',loc:'Masukan umum',text:'Masukan atas keseluruhan naskah.'};
 BY_ID.UMUM=GENERAL;
@@ -888,7 +894,7 @@ function renderDrawer(){
     $('#drPrev').textContent='← Pertanyaan sebelumnya';$('#drNext').textContent='Pertanyaan berikutnya →';$('#drPrev').style.visibility=$('#drNext').style.visibility='visible';
   } else {
     $('#drLoc').textContent=k.id==='UMUM'?'Masukan Umum':k.loc;
-    $('#drSub').textContent=k.id==='UMUM'?'Berlaku untuk keseluruhan naskah':(k.bab.lamp?'Lampiran':k.bab.code)+' · '+(k.bab.lamp?plain(k.sub.title):titleCase(k.sub.title));
+    $('#drSub').textContent=k.id==='UMUM'?'Berlaku untuk keseluruhan naskah':(k.bab.lamp?'Lampiran':k.bab.code)+' · '+(k.intro?titleCase(k.bab.title):(k.bab.lamp?plain(k.sub.title):titleCase(k.sub.title)));
     h+=k.id==='UMUM'?'<div class="quote">'+esc(k.text)+'</div>':hostQuote(k);
     if(hasRC(k)) h+=accRefs(k,true);
     var list=commentsFor(k.id).filter(function(c){return !(c.id===autoId&&editing===autoId)});
@@ -1273,7 +1279,12 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('.rv-ck')
   var k=b.dataset.ck;if(state.done[k])delete state.done[k];else state.done[k]=new Date().toISOString();save();renderDone();syncProgres();
   toast(state.done[k]?'Bagian ditandai sudah ditinjau':'Tanda ditinjau dibatalkan')},true);
 var _rfD=refresh;refresh=function(){_rfD.apply(this,arguments);try{renderDone()}catch(e){}try{renderGen()}catch(e){}};
-var _rrG=renderRekap;renderRekap=function(){_rrG.apply(this,arguments);try{renderGen()}catch(e){}};
+var _rrG=renderRekap;renderRekap=function(){_rrG.apply(this,arguments);try{renderGen()}catch(e){}try{genRow()}catch(e){}};
+function genRow(){if(rkF!=='all')return;var L=$('#rkList'),n=commentsFor('UMUM').filter(function(c){return c.type!=='rep'}).length;
+  var g=$$('#rkList .rk-g').filter(function(e){return e.textContent.trim().toLowerCase()==='masukan umum'})[0];
+  if(g){g.classList.add('gh');g.insertAdjacentHTML('beforeend','<button type="button" class="rk-gact" data-gen="1">Ubah</button>');return}
+  L.insertAdjacentHTML('afterbegin','<div class="rk-g gh">Masukan umum<button type="button" class="rk-gact" data-gen="1">+ Tambah</button></div><div class="rk-gempty">Belum ada masukan umum atas keseluruhan naskah.</div>')}
+$('#rkList').addEventListener('click',function(ev){if(ev.target.closest('[data-gen]')){ev.stopPropagation();openGen()}},true);
 try{renderGen()}catch(e){}
 renderDone();setTimeout(renderDone,0);setTimeout(renderDone,600);
 if(state.welcomed)syncProgres();
