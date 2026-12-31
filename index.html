@@ -404,6 +404,20 @@ body.drawer-open .drawer{transform:none}
 .cmt .cmt-rep{margin:10px 0 0;padding:9px 11px;border:0;border-left:3px solid #5b3fa0;background:#f4f0fb;border-radius:0 8px 8px 0;box-shadow:none}
 .cmt .cmt-rep .tag{background:none!important;color:#5b3fa0!important;padding:0;font-weight:800}
 .cmt .cmt-rep .tag .dot{display:none}
+.blk.oth-has::after{content:"";position:absolute;left:-16.5px;top:1.25em;width:6px;height:6px;border-radius:50%;border:1.5px solid #8a78c8;background:#fff}
+.oth-sec{margin-top:6px}
+.oth-note{font-size:11.5px;color:var(--muted);margin:-4px 0 10px}
+.cmt.oth{background:#fbfbfd;border-style:dashed}
+.cmt.oth .oh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cmt.oth .av{flex:none;width:26px;height:26px;border-radius:50%;background:#ece8f7;color:#5b3fa0;font-weight:800;font-size:12px;display:grid;place-items:center}
+.cmt.oth .nm{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
+.cmt.oth .nm b{font-size:13px;color:var(--navy)}
+.cmt.oth .nm small{font-size:11px;color:var(--muted)}
+.cmt.oth .dt,.oth-rep .dt{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.cmt.oth .txt{margin-top:6px}
+.cmt.oth .ous{margin-top:8px;background:#f2f4f7;border-radius:8px;padding:7px 10px;font-size:12.5px}
+.cmt.oth .ous span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.oth-rep .rh2{display:flex;gap:8px;align-items:center;font-size:11.5px;font-weight:800;color:#5b3fa0;margin-bottom:3px}
 </style>
 <style id="ias-brand">
 /* ===== Identitas brand InJourney Aviation Services (IAS) ===== */
@@ -1171,10 +1185,35 @@ try{if(sessionStorage.getItem('reviuReset')){sessionStorage.removeItem('reviuRes
 function respList(){var R=state.resp||{};return Object.keys(R).map(function(k){return R[k]}).sort(function(a,b){var ka=BY_ID[a.target],kb=BY_ID[b.target];return ((ka&&ka.idx!=null)?ka.idx:-1)-((kb&&kb.idx!=null)?kb.idx:-1)})}
 function unseen(){return respList().filter(function(x){return state.respSeen[x.id]!==x.waktu}).length}
 function respBox(x){return '<div class="rsp"><div class="rh">Tanggapan IAS'+(x.status?'<span class="st">'+esc(x.status)+'</span>':'')+'</div><div class="tx">'+esc(x.tanggapan).replace(/\n/g,'<br>')+'</div><div class="by">'+(x.dijawab?esc(x.dijawab)+' · ':'')+fmtDate(x.waktu)+'</div></div>'}
+var SHARED=[],shBusy=false;try{SHARED=JSON.parse(localStorage.getItem(KEY+':lain')||'[]')}catch(e){SHARED=[]}
+function fetchShared(){if(!KIRIM_URL||shBusy)return;shBusy=true;
+  fetch(KIRIM_URL+'?aksi=semua&kode='+encodeURIComponent(KIRIM_KODE)+'&rid='+encodeURIComponent(state.rid||'')+'&email='+encodeURIComponent((state.reviewer&&state.reviewer.email)||'')+'&t='+Date.now())
+  .then(function(r){return r.json()}).then(function(d){shBusy=false;if(!d||!d.ok)return;
+    SHARED=(d.items||[]).filter(function(x){return !x.mine});try{localStorage.setItem(KEY+':lain',JSON.stringify(SHARED))}catch(e){}
+    renderSharedUI();if(current&&$('#drawer').classList.contains('open'))try{addOthers()}catch(e){}})
+  .catch(function(){shBusy=false})}
+function renderSharedUI(){var by={};SHARED.forEach(function(x){by[x.target]=(by[x.target]||0)+1});
+  $$('.blk').forEach(function(el){el.classList.toggle('oth-has',!!by[el.dataset.id])})}
+function othThreads(target){var L=SHARED.filter(function(x){return x.target===target}),M={},T={},order=[];L.forEach(function(x){M[x.id]=x});
+  L.sort(function(a,b){return a.id.length-b.id.length||String(a.dikirim).localeCompare(String(b.dikirim))}).forEach(function(x){var r=rootOf(x.id),k=M[r]?r:x.id;if(!T[k]){T[k]=[];order.push(k)}T[k].push(x)});
+  return order.map(function(k){return T[k]})}
+function othCard(th){var x=th[0],T=null;Object.keys(TYPES).forEach(function(k){if(TYPES[k].label===x.jenis)T=TYPES[k]});
+  var ini=String(x.peninjau||'?').trim().charAt(0).toUpperCase();
+  var h='<div class="cmt oth"><div class="oh"><span class="av">'+esc(ini)+'</span><span class="nm"><b>'+esc(x.peninjau)+'</b>'+(x.jabatan?'<small>'+esc(x.jabatan)+'</small>':'')+'</span><span class="dt">'+fmtDate(x.dikirim)+'</span></div>'
+    +'<span class="tag"'+(T?' style="color:'+T.c+';background:'+T.bg+'"':'')+'>'+esc(x.jenis)+'</span><div class="txt">'+esc(stripCtx(x.masukan)).replace(/\n/g,'<br>')+'</div>'
+    +(x.usul?'<div class="ous"><span>Usulan Rumusan / Dasar Acuan</span>'+esc(x.usul)+'</div>':'')+(x.tanggapan?respBox(x):'');
+  th.slice(1).forEach(function(y){h+='<div class="cmt-rep oth-rep"><div class="rh2">Tanggapan Balik · '+esc(y.peninjau)+'<span class="dt">'+fmtDate(y.dikirim)+'</span></div><div class="txt">'+esc(stripCtx(y.masukan)).replace(/\n/g,'<br>')+'</div></div>'+(y.tanggapan?respBox(y):'')});
+  return h+'</div>'}
+function addOthers(){var old=$('#drBody .oth-sec');if(old)old.remove();if(!current)return;var th=othThreads(current);if(!th.length)return;
+  var d=document.createElement('div');d.className='oth-sec';
+  d.innerHTML='<div class="sec-t">Masukan peninjau lain ('+th.length+')</div><div class="oth-note">Hanya dapat dibaca. Masukan tampil setelah dikirim ke IAS.</div>'+th.map(othCard).join('');
+  var ts=$$('#drBody .sec-t').filter(function(e){return /Tulis masukan/i.test(e.textContent)})[0];
+  if(ts)ts.parentNode.insertBefore(d,ts);else $('#drBody').appendChild(d)}
 function renderRespUI(){var L=respList(),u=unseen(),byT={};L.forEach(function(x){byT[x.target]=1});
   $('#btnResp').hidden=!L.length;$('#respCnt').textContent=u||'';
   $$('.blk').forEach(function(el){el.classList.toggle('rsp-has',!!byT[el.dataset.id])})}
 var respBusy=false,respPending=false;
+setTimeout(function(){renderSharedUI();fetchShared()},1200);setInterval(fetchShared,240000);document.addEventListener('visibilitychange',function(){if(!document.hidden)fetchShared()});
 function modalOpen(){return ['welcome','guide','rekap','sent','respM'].some(function(id){var m=document.getElementById(id);return m&&m.classList.contains('open')})}
 setInterval(function(){if(respPending&&!modalOpen()){respPending=false;if(unseen()){$('#toast').classList.remove('on');openResp()}}},700);
 function fetchResp(manual){if(!KIRIM_URL||!(state.rid||(state.reviewer&&state.reviewer.email))||respBusy){if(manual===true&&!state.rid)toast('Belum ada tanggapan. Tanggapan tersedia setelah masukan dikirim.');return}respBusy=true;
@@ -1243,6 +1282,7 @@ function decorDrawer(){if(!current)return;var R=state.resp||{},local={},seen=fal
   nodes.forEach(function(n){var id=n.dataset.cid,c=state.comments.filter(function(z){return z.id===id})[0],pid=c&&c.replyTo?c.replyTo:(id.indexOf('-r')>0?id.slice(0,id.lastIndexOf('-r')):null);if(!pid)return;
     var p=$('#drBody .cmt[data-cid="'+pid+'"]');if(!p||p===n)return;var root=p.classList.contains('cmt-rep')?p.closest('.cmt:not(.cmt-rep)'):p;if(!root)return;
     n.classList.add('cmt-rep');var tg=n.querySelector('.tag');if(tg)tg.innerHTML='Tanggapan Balik LKPP';var tx=n.querySelector('.txt');if(tx)tx.textContent=stripCtx(tx.textContent);root.appendChild(n);var rs=n.querySelector('.rsp');if(rs)root.appendChild(rs)});
+  try{addOthers()}catch(e){}
   if(seen){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}renderRespUI()}}
 (function(){var b=$('#exSend'),o=b.onclick;b.onclick=function(){if(!state.reviewer.email){rkMsg('err','Mohon lengkapi email peninjau agar tanggapan IAS dapat dikirimkan kepada Bapak/Ibu.');setTimeout(function(){$('#rekap').classList.remove('open');openWelcome()},1400);return}return o.apply(this,arguments)}})();
 renderRespUI();
